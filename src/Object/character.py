@@ -109,40 +109,42 @@ class Character(Entity):
         Manage the character's inventory.
         Allows droping, using and equipping items.
         """
-        print("Inventory Management:\n")
-        print(self.display_inventory())
-        action = input("What would you like to do? (s: show item stats, d: drop, e: equipment, u: use, q: quit) ")
-
-        if action.lower() == 's':
+        while True:
+            print("Inventory Management:\n")
             print(self.display_inventory())
+            action = input("What would you like to do? (s: show item stats, d: drop, e: equipment, u: use, q: quit) ").lower()
 
-        elif action.lower() == 'd':
-            if len(self.inventory) < 1:
-                print("Inventory is empty.")
+            if action == 's':
+                print(self.display_inventory())
+
+            elif action == 'd':
+                if len(self.inventory) < 1:
+                    print("Inventory is empty.")
+                    continue
+                item_index = ask_int("\nEnter the index of the item you want to drop: ", 0, len(self.inventory)-1)
+                item = self.inventory[item_index]
+                self.remove_from_inventory(item)
+                print(f"\n{item.displayed_name()} has been dropped from your inventory.")
+
+            elif action == 'e':
+                Equipment.equipment_mode(self)
+
+            elif action == 'u':
+                if len(self.inventory) < 1:
+                    print("Inventory is empty.")
+                    continue
+                item_index = ask_int("\nEnter the index of the item you want to use: ", 0, len(self.inventory)-1)
+                item = self.inventory[item_index]
+                if item.isusable() :
+                    self.use_item(item)
+                else :
+                    print(f"This item can't be used")
+
+            elif action == 'q':
+                print("Exiting inventory management.")
                 return
-            item_index = ask_int("\nEnter the index of the item you want to drop: ", 0, len(self.inventory)-1)
-            item = self.inventory[item_index]
-            self.remove_from_inventory(item)
-            print(f"\n{item.displayed_name()} has been dropped from your inventory.")
-
-        elif action.lower() == 'e':
-            Equipment.equipment_mode(self)
-        
-        elif action.lower() == 'u':
-            if len(self.inventory) < 1:
-                print("Inventory is empty.")
-                return
-            item_index = ask_int("\nEnter the index of the item you want to use: ", 0, len(self.inventory)-1)
-            item = self.inventory[item_index]
-            if item.isusable() :
-                self.use_item(item)
-            else :
-                print(f"This item can't be used")
-
-        elif action.lower() == 'q':
-            print("Exiting inventory management.")
-            return
-        self.manage_inventory()
+            else:
+                print("Action not recognized. Please try again.")
         
     def add_to_inventory(self, item):
         if len(self.inventory) < 4:
@@ -236,45 +238,46 @@ class Character(Entity):
         if not os.path.exists("save/characters.pkl"):
             with open("save/characters.pkl", "wb") as f:
                 pkl.dump({}, f)
-        # load the existing characters
-        with open("save/characters.pkl", "rb") as f:
-            characters = pkl.load(f)
+        while True:
+            # load the existing characters
+            with open("save/characters.pkl", "rb") as f:
+                characters = pkl.load(f)
 
-        # check if the character already exists by UID
-        if self.uid < 1 and len(characters) < 10: # new character not loaded, it's a new one
-            for i in range(1, 11):
-                if i not in characters.keys():
-                    self.uid = i
-                    break
-            # Update local save
-            
-            print(f"Saving - {self.displayed_name()} {self.rarity.name} lvl: {self.level}\n")
-            characters[self.uid] = self
-
-        elif self.uid < 1 and len(characters) >= 10: # new character not loaded and save slot full
-            action = input("Save slot are full. Do you want to delete an other character ? (y/n) ")
-            if action.lower() == 'y': 
-                self.manage_save(delete_mode=True)
-                self.save()
-                return
-            else:
-                print("Character not saved.")
-
-        else: # character is a previous loaded one
-            print(f"Character already exists :")
-            print(f"old : {characters[self.uid].displayed_name()} {characters[self.uid].rarity.name} lvl: {characters[self.uid].level}")
-            action = input(f"new : {self.displayed_name()} {self.rarity.name} lvl: {self.level}\nDo you want to overwrite it? (y/n): ")
-            if action.lower() == 'y':
-                # Update local save
+            # check if the character already exists by UID
+            if self.uid < 1 and len(characters) < 10: # new character not loaded, it's a new one
+                for i in range(1, 11):
+                    if i not in characters.keys():
+                        self.uid = i
+                        break
+                print(f"Saving - {self.displayed_name()} {self.rarity.name} lvl: {self.level}\n")
                 characters[self.uid] = self
-                print("Character overwrited.")
-            else:
-                print("Character not saved.")
-        
+                break
+
+            elif self.uid < 1 and len(characters) >= 10: # new character not loaded and save slot full
+                action = input("Save slots are full. Do you want to delete another character? (y/n) ")
+                if action.lower() == 'y':
+                    self.manage_save(delete_mode=True)
+                    continue # reload the save file: a slot should now be free
+                else:
+                    print("Character not saved.")
+                    return
+
+            else: # character is a previous loaded one
+                print(f"Character already exists :")
+                print(f"old : {characters[self.uid].displayed_name()} {characters[self.uid].rarity.name} lvl: {characters[self.uid].level}")
+                action = input(f"new : {self.displayed_name()} {self.rarity.name} lvl: {self.level}\nDo you want to overwrite it? (y/n): ")
+                if action.lower() == 'y':
+                    characters[self.uid] = self
+                    print("Character overwrited.")
+                    break
+                else:
+                    print("Character not saved.")
+                    return
+
         with open("save/characters.pkl", "wb") as f:
             pkl.dump(characters, f) # Update save file
         return
-                
+
     def delete_save_file(self, save_file="save/characters.pkl"):
         """
         Delete the character's save file.

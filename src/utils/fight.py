@@ -91,7 +91,8 @@ def fight(fighters_list:list):
             # delete save file if it's a character
             if isinstance(fighter[0], Character):
                 fighter[0].delete_save_file()
-                exit()
+                print(f"\n### {fighter[0].displayed_name()} has died. Game over! ###")
+                return "dead"
             else:
                 print(f"{fighters[1-i][0].displayed_name()} wins the fight!")
                 won_gold = fighter[0].gold
