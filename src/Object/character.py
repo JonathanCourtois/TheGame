@@ -1,14 +1,16 @@
 # -*- coding: utf-8 -*-
 import os
 import random
-from src.utils.random_generator import random_rarity, Rarity
-from src.utils.display import color_from_rarity, color_text_from_rarity, ctxt, Colors, dprint, fside, ask_int
+from src.utils.random_generator import Rarity
+from src.utils.display import color_text_from_rarity, ctxt, Colors, dprint, fside, ask_int
 from src.Object.entity import Entity
 from src.Object.item import Item
 from src.Object.equipment import Equipment
 
 import pickle as pkl
- 
+
+INVENTORY_SIZE = 4  # maximum number of items a character can carry
+
 class Character(Entity):
     def __init__(self):
         super().__init__()
@@ -147,7 +149,7 @@ class Character(Entity):
                 print("Action not recognized. Please try again.")
         
     def add_to_inventory(self, item):
-        if len(self.inventory) < 4:
+        if len(self.inventory) < INVENTORY_SIZE:
             self.inventory.append(item)
             print(f"{item.displayed_name()} Added to your inventory")
             return True

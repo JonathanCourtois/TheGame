@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import random
-from src.utils.random_generator import random_rarity, Rarity, roll_d, roll_n_d
+from src.utils.random_generator import random_rarity, Rarity, roll_d
 from src.utils.display import color_text_from_rarity, ctxt, Colors, dprint, center_ansi, fside
 
 class Entity:

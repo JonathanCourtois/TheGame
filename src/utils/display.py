@@ -55,19 +55,6 @@ def color_text_from_rarity(name:str, rarity:randgen.Rarity):
     }
     return f"{color[rarity]}{name}\033[0m"
 
-def color_from_rarity(rarity:randgen.Rarity):
-    """
-    Returns a color based on the rarity.
-    """
-    color = {
-        randgen.Rarity.S: Colors.MAGENTA,
-        randgen.Rarity.B: Colors.BLUE,
-        randgen.Rarity.C: Colors.GREEN,
-        randgen.Rarity.A: Colors.YELLOW,
-        randgen.Rarity.D: Colors.RED,
-    }
-    return color[rarity]    
-
 def timed_input(prompt, timeout=1):
     print(prompt, end='', flush=True)
     start_time = time.time()

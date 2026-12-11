@@ -1,4 +1,4 @@
-from src.Object.character import Character
+from src.Object.character import Character, INVENTORY_SIZE
 from src.Object.item import Item
 from src.Object.equipment import Equipment
 import src.utils.random_generator as randgen
@@ -64,7 +64,7 @@ class Merchant(Character):
             self.display_store()
 
             print(f"\nYour gold: {ctxt(f'{self.customer.gold}', Colors.YELLOW)}")
-            print(f"Your inventory items : {len(self.customer.inventory)}/4\n")
+            print(f"Your inventory items : {len(self.customer.inventory)}/{INVENTORY_SIZE}\n")
 
             action = input("What would you like to do? (b: buy, s: sell, e: exit) ").lower()
             if action == 'b':
@@ -88,7 +88,7 @@ class Merchant(Character):
         item_index = ask_int("Enter the index of the item you want to buy: ", 0, len(self.store)-1)
         item = self.store[item_index]
         if self.customer.gold > item.gold:
-            if len(self.customer.inventory) >= 4:
+            if len(self.customer.inventory) >= INVENTORY_SIZE:
                 print(f"{ctxt("You can't carry more than 4 items.",Colors.RED)}")
             else:
                 print(f"\nYou bought {item.displayed_name()} for {ctxt(f'{item.gold}',Colors.YELLOW)} gold.\n")

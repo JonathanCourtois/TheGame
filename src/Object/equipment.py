@@ -56,8 +56,6 @@ class Equipment(Item):
         else:
             self.level = min(level, self.maxlevel)
         # Add credits upgrade from level
-
-        rarity_credit = (self.rarity.value)*5
         total_credit = rarity_credit + self.level
 
         self.upgrade_stats(credit=total_credit, debug=False)

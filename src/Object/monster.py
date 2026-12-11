@@ -1,10 +1,8 @@
-from src.utils.random_generator import random_rarity, Rarity, roll_d
+from src.utils.random_generator import Rarity, roll_d
 import random
-from src.utils.display import color_from_rarity, color_text_from_rarity, ctxt, Colors, dprint, fside
+from src.utils.display import color_text_from_rarity, ctxt, Colors, dprint, fside
 from src.Object.entity import Entity
 from src.Object.equipment import Equipment
-
-import pickle as pkl
 
 class Monster(Entity):
     """
@@ -38,23 +36,6 @@ class Monster(Entity):
         """
         return color_text_from_rarity(self.name, self.rarity)
             
-    # def display_equipment(self, name_only=False):
-    #     """
-    #     Display the monster's equipment.
-    #     """
-    #     inv_str = "equipment:\n"
-    #     if name_only:
-    #         for i, item in enumerate(self.equipment):
-    #             if self.equipment[item] is not None:
-    #                 raise NotImplementedError("Display equipment not implemented yet.")
-    #             else:
-    #                 inv_str += f"{item:^12s} : {'Empty':^16s} | "
-    #                 if item in ['feet', 'right hand', 'belt']:
-    #                     inv_str += "\n"
-    #     else:   
-    #         raise NotImplementedError("Display equipment not implemented yet.")
-    #     return inv_str
-
     def get_equipment_name(self, slot):
         """
         Get the name of the equipment in the given slot.
