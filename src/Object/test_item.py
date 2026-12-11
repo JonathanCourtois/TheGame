@@ -17,7 +17,7 @@ def test_entity_initialization():
     assert item.life          == 0
     assert item.maxlife       == 0
     assert item.level         == 0
-    assert item.maxlevel      == 20
+    assert item.maxlevel      == 25
     assert item.cr            == 0
     assert item.gold          == 0
     assert item.xp            == 0

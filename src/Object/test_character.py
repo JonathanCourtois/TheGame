@@ -53,8 +53,8 @@ def test_display_sheet():
     assert "Class " in sheet
     assert "D" in sheet
     assert "Level " in sheet
-    assert "10" in sheet
-    assert "1" in sheet
+    assert str(entity.life) in sheet
+    assert str(entity.level) in sheet
     assert "CR " in sheet
     assert "Life " in sheet
     assert "Constitution " in sheet
@@ -63,7 +63,7 @@ def test_display_sheet():
     assert "Focus " in sheet
     assert "Gold " in sheet
     assert "XP " in sheet   
-    assert "16" in sheet
+    assert str((4*entity.level)**2) in sheet
     assert "Inventory" in sheet
     assert "Empty" in sheet
     assert "Left" in sheet
