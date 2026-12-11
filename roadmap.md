@@ -54,7 +54,7 @@
 
 | Task | Status |
 | --- | --- |
-| Add Rich lib for consol UI | [ ] |
+| Add Rich lib for console UI | [x] |
 https://rich.readthedocs.io/en/latest/introduction.html
 
 ## Phase 4: Expand content and world interactions (priority 4)

@@ -9,6 +9,7 @@ The Game is a character-based adventure game where players can generate unique c
 - **Inventory Management**: Manage items across multiple inventory slots.
 - **Equipment System**: Equip characters with gear across various slots.
 - **Roguelike Gameplay**: Characters are deleted upon death, encouraging replayability with new characters.
+- **Rich console UI** (roadmap Phase 3.5): character sheets as adaptive panels, merchant store and inventories as tables, rarity-colored names, life bars — all rendered with [Rich](https://rich.readthedocs.io/).
 
 ## Project Structure
 ```
@@ -19,8 +20,9 @@ TheGame-V0.1/
 |   ├── utils/
 |   |   └── ...
 |   └── ...
-├── play.py              # Script to start the game
-├── requirements.txt     # Python dependencies
+├── play.py              # Script to start the game: `uv run play.py [--debug]`
+├── pyproject.toml       # Project metadata + dependencies (managed with uv)
+├── uv.lock              # Locked dependency versions
 ├── README.md            # Project documentation
 └── ...
 ```
@@ -45,6 +47,12 @@ TheGame-V0.1/
     ```bash
     uv run play.py
     ```
+   Add `--debug` to enable the debug commands (spawn monster/merchant, add gold/xp, ...) in the game loop.
+
+### Running the tests
+```bash
+uv run pytest
+```
 
 ## Gameplay
 - Start the game to generate a random character with unique stats.
