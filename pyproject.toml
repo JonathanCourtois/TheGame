@@ -1,6 +1,6 @@
 [project]
 name = "thegame"
-version = "0.2.0"
+version = "0.3.0"
 description = "A character-based roguelike adventure game playable in the console"
 readme = "README.md"
 requires-python = ">=3.10"

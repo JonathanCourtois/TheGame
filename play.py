@@ -10,7 +10,7 @@ import src.utils.fight as fight
 import src.utils.display as dsp
 from src.utils.console import console
 
-version = "v0.2"
+version = "v0.3"
 difficulty = 0
 
 def main(debug=False):
