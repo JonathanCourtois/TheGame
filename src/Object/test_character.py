@@ -1,6 +1,7 @@
 import pytest
 from .character import Character
 from src.utils.random_generator import Rarity
+from src.utils.console import render_to_text
 
 # TheGame/src/Entity/test_character.py
 
@@ -46,46 +47,22 @@ def test_generate():
 
 def test_display_sheet():
     entity = Character().generate(level=1, rarity=Rarity.D)
-    sheet = entity.display_sheet()
-    print(sheet)
-    assert "Name :" in sheet
-    assert "Character" in sheet
-    assert "Class " in sheet
-    assert "D" in sheet
-    assert "Level " in sheet
-    assert str(entity.life) in sheet
-    assert str(entity.level) in sheet
-    assert "CR " in sheet
-    assert "Life " in sheet
-    assert "Constitution " in sheet
-    assert "Speed " in sheet
-    assert "Strength " in sheet
-    assert "Focus " in sheet
-    assert "Gold " in sheet
-    assert "XP " in sheet   
-    assert str((4*entity.level)**2) in sheet
-    assert "Inventory" in sheet
-    assert "Empty" in sheet
-    assert "Left" in sheet
-    assert "Right" in sheet
-    assert "Hand" in sheet
-    assert "Head" in sheet
-    assert "Body" in sheet
-    assert "Legs" in sheet
-    assert "Feet" in sheet
-    assert "Neck" in sheet
-    assert "Ring 1" in sheet
-    assert "Ring 2" in sheet
-    assert "Belt" in sheet
+    sheet = render_to_text(entity.display_sheet())
+    for expected in ["Character", "Class D", "Level", "CR", "Life", "Constitution", "Speed",
+                     "Strength", "Focus", "Gold", "XP", "Inventory", "Equipment",
+                     "head", "body", "legs", "feet", "neck", "ring1", "ring2", "belt",
+                     "left hand", "right hand", "Empty",
+                     str(entity.life), str(entity.level), str((4*entity.level)**2)]:
+        assert expected in sheet, f"{expected!r} not found in sheet"
 
 def test_displayed_name():
     entity = Character().generate(level=1, rarity=Rarity.D)
     displayed_name = entity.displayed_name()
-    assert displayed_name == "\x1b[1;31mCharacter\x1b[0m"
+    assert displayed_name == "[rarity.D]Character[/]"
 
     entity.name = "Hero"
     displayed_name = entity.displayed_name()
-    assert displayed_name == "\x1b[1;31mHero\x1b[0m"
+    assert displayed_name == "[rarity.D]Hero[/]"
 
 def test_life_status():
     entity = Character().generate(level=1, rarity=Rarity.D)

@@ -1,70 +1,90 @@
 # -*- coding: utf-8 -*-
+"""
+Display helpers for The Game, built on Rich (roadmap Phase 3.5).
+
+Colors are expressed as Rich markup: use `console.print(...)` for output,
+`ctxt(text, Colors.RED)` to wrap a string in a style, and
+`color_text_from_rarity(name, rarity)` for rarity-colored names.
+"""
 import sys
 import select
 import time
-import re
-import src.utils.random_generator as randgen
-
 from platform import system
+
+from src.utils.console import console, rarity_style
+from src.utils.random_generator import Rarity
+
 if system() == 'Windows':
     from msvcrt import getwch as getch
     from msvcrt import kbhit
 else:
     def getch():
-        ch = sys.stdin.read(1)
-        return ch
+        return sys.stdin.read(1)
 
     def kbhit():
         results = select.select([sys.stdin], [], [], 0)
         return results[0] != []
 
+
 class Colors:
-    RESET = "\033[0m"
-    RED = "\033[31m"
-    GREEN = "\033[32m"
-    YELLOW = "\033[33m"
-    ORANGE = "\033[38;2;255;165;0m"
-    BLUE = "\033[34m"
-    MAGENTA = "\033[35m"
-    CYAN = "\033[36m"
-    BOLD = "\033[1m"
-    UNDERLINE = "\033[4m"
+    """Rich style names, to be used with ctxt() / console markup."""
+    RED = "red"
+    GREEN = "green"
+    YELLOW = "yellow"
+    ORANGE = "orange3"
+    BLUE = "blue"
+    MAGENTA = "magenta"
+    CYAN = "cyan"
+    BOLD = "bold"
+    UNDERLINE = "underline"
 
-def ctxt(text:str, color:Colors):
-    """
-    Wraps the text in the specified color.
-    """
-    return f"{color}"+text+f"{Colors.RESET}"
 
-def dprint(text:str):
-    """
-    Prints the text for debug in orange
-    """
-    print(ctxt(text, Colors.YELLOW))
+def ctxt(text: str, color: str) -> str:
+    """Wrap a text in a Rich markup style, e.g. ctxt('10', Colors.GREEN) -> '[green]10[/]'."""
+    return f"[{color}]{text}[/]"
 
-def color_text_from_rarity(name:str, rarity:randgen.Rarity):
-    """
-    Returns a colored name based on the rarity.
-    """
-    color = {
-        randgen.Rarity.S: "\033[1;35m",  # Magenta
-        randgen.Rarity.B: "\033[1;34m",  # Blue
-        randgen.Rarity.C: "\033[1;32m",  # Green
-        randgen.Rarity.A: "\033[1;33m",  # Yellow
-        randgen.Rarity.D: "\033[1;31m",  # Red
-    }
-    return f"{color[rarity]}{name}\033[0m"
+
+def dprint(text: str):
+    """Print a debug message (dim orange)."""
+    console.print(text, style="debug")
+
+
+def color_text_from_rarity(name: str, rarity: Rarity) -> str:
+    """Return the name wrapped in the markup style of its rarity."""
+    return f"[{rarity_style(rarity)}]{name}[/]"
+
+
+def visible_width(text: str) -> int:
+    """Visible width (in terminal cells) of a possibly-markup string."""
+    rendered = console.render_str(text)
+    return max((len(line) for line in rendered.plain.splitlines()), default=0)
+
+
+def fside(text: str, side: str = 'right', width: int = None) -> str:
+    """Pad a (possibly markup) string to `width` cells, pushing it to `side`."""
+    width = width if width is not None else console.size.width
+    w = visible_width(text)
+    if w >= width:
+        return text
+    pad = width - w
+    if side == 'right':
+        return ' ' * pad + text
+    if side == 'left':
+        return text + ' ' * pad
+    left = pad // 2
+    return ' ' * left + text + ' ' * (pad - left)
+
 
 def timed_input(prompt, timeout=1):
-    print(prompt, end='', flush=True)
+    """Read a single key press within `timeout` seconds; returns None on timeout."""
+    console.print(prompt, end='', markup=False)
+    console.file.flush()
     start_time = time.time()
     input_str = ''
     while True:
         if kbhit():
-            # char = msvcrt.getwch()
             char = getch()
             if char == '\r':  # Enter key
-                # print()
                 return input_str
             elif char == '\b':  # Backspace
                 input_str = input_str[:-1]
@@ -72,44 +92,8 @@ def timed_input(prompt, timeout=1):
                 input_str += char
             return input_str
         if time.time() - start_time > timeout:
-            # print()  # Move to next line
             return None
 
-def strip_ansi(s: str) -> str:
-    """Return the string with ANSI escape sequences removed (for width calculation)."""
-    return re.sub(r'\x1b\[[0-9;]*m', '', s)
-
-def center_ansi(s: str, width: int) -> str:
-    """
-    Center a possibly-colored string according to its visible length.
-    Preserves ANSI escapes.
-    """
-    visible = strip_ansi(s)
-    if len(visible) >= width:
-        if len(visible) > width:
-            parts = re.split(visible, s)
-            s = parts[0] + visible[:width] + parts[1]
-        return s
-
-    pad_total = width - len(visible)
-    left = pad_total // 2
-    right = pad_total - left
-    return ' ' * left + s + ' ' * right
-    
-def fside(text, side:str='right', width:int=80):
-    """
-    format a string of 'width' character push the visible text to the 'side'
-    """
-    visible = strip_ansi(text)
-
-    if side == 'right':
-        ftext = "{0:>{1}}".format(text, width+len(text)-len(visible))
-    elif side == 'left':
-        ftext = "{0:<{1}}".format(text, width)
-    else :
-        ftext = "{0:^{1}}".format(text, width+len(text)-len(visible))
-
-    return ftext
 
 def ask_int(prompt, min_value=None, max_value=None):
     """
@@ -117,16 +101,16 @@ def ask_int(prompt, min_value=None, max_value=None):
     within the optional [min_value, max_value] bounds.
     """
     while True:
-        raw = input(prompt)
+        raw = console.input(prompt)
         try:
             value = int(raw)
         except ValueError:
-            print("Invalid input. Please enter a number.")
+            console.print("Invalid input. Please enter a number.", style="error")
             continue
         if min_value is not None and value < min_value:
-            print(f"Value must be at least {min_value}.")
+            console.print(f"Value must be at least {min_value}.", style="error")
             continue
         if max_value is not None and value > max_value:
-            print(f"Value must be at most {max_value}.")
+            console.print(f"Value must be at most {max_value}.", style="error")
             continue
         return value

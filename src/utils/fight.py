@@ -2,7 +2,7 @@
 import random
 from src.Object.character import Character
 from src.Object.monster import Monster
-from src.utils.display import ctxt, Colors, timed_input
+from src.utils.display import ctxt, Colors, timed_input, console
 from src.utils.random_generator import roll_d
 
 def fight(fighters_list:list):
@@ -10,20 +10,20 @@ def fight(fighters_list:list):
     Simulates a fight between a character and a monster.
     The character and monster take turns attacking each other until one of them runs out of life.
     """
-    print("\n\n### FIGHT ###\n")
+    console.print("\n\n### FIGHT ###\n")
     # Check if fighters_list is empty
     if not fighters_list:
-        print(f"{ctxt('ERROR', Colors.RED)}: No fighters to fight.")
+        console.print(f"{ctxt('ERROR', Colors.RED)}: No fighters to fight.")
         return
     # Check if fighters_list has more than 2 fighters
     if len(fighters_list) > 2:
-        print(f"{ctxt('ERROR', Colors.RED)}: Too many fighters to fight. Only 2 fighters are allowed for now.")
+        console.print(f"{ctxt('ERROR', Colors.RED)}: Too many fighters to fight. Only 2 fighters are allowed for now.")
         return  
     fighters = []
     # Initialize fighters list with each item of list being a list with :
     # [0:fighter, 1:speed_counter, 2:flee, 3:open_inventory]
     for entity in fighters_list:
-        print(f"{entity.display_sheet()}")
+        console.print(entity.display_sheet())
         fighters.append([entity, 0, False, False])
     # Fight loop
     max_speed = max(entity.speed for entity, _, _, _ in fighters)
@@ -41,15 +41,15 @@ def fight(fighters_list:list):
                     fighter[3] = False
 
                 elif fighter[2]:    # try to flee
-                    print(f"{fighter[0].displayed_name()} tried to flee!")
+                    console.print(f"{fighter[0].displayed_name()} tried to flee!")
                     # to flee, the character must succeed a d'speed' roll facing the monster's d'speed' roll
                     flee_roll    = roll_d(fighter[0].speed)
                     opponent_roll = roll_d(fighters[1-i][0].speed)
                     if flee_roll > opponent_roll:
-                        print(f"{fighter[0].displayed_name()} fled successfully!")
+                        console.print(f"{fighter[0].displayed_name()} fled successfully!")
                         return
                     else:
-                        print(f"{fighter[0].displayed_name()} failed to flee!")
+                        console.print(f"{fighter[0].displayed_name()} failed to flee!")
 
                 else:               # fight
                     hit, damage, combat_log = fighter[0].attack()
@@ -58,7 +58,7 @@ def fight(fighters_list:list):
 
                 if isinstance(fighter[0], Character):
                     if not(combat_log == "" or combat_log == "\n"):
-                        print(combat_log)
+                        console.print(combat_log)
                         life_percent = 100 * ( fighter[0].life / fighter[0].maxlife)
                         life_timeout = (-life_percent/25 ) + 5
                         action = timed_input("\npress i to open inventory, f to flee or any other key to continue\n", timeout=life_timeout)
@@ -70,7 +70,7 @@ def fight(fighters_list:list):
                         if flee_roll < fighter[0].life * 100 / fighter[0].maxlife:
                             action = "f"
                     elif not(combat_log == "" or combat_log == "\n"):
-                        print(combat_log)
+                        console.print(combat_log)
 
                 if action == "i":
                     fighter[3] = True
@@ -87,28 +87,28 @@ def fight(fighters_list:list):
     # Check which fighter has been defeated
     for i, fighter in enumerate(fighters):
         if fighter[0].life <= 0:
-            print(f"\n{fighter[0].displayed_name()} has been {ctxt('defeated',Colors.RED)} by {fighters[1-i][0].displayed_name()}!")
+            console.print(f"\n{fighter[0].displayed_name()} has been {ctxt('defeated',Colors.RED)} by {fighters[1-i][0].displayed_name()}!")
             # delete save file if it's a character
             if isinstance(fighter[0], Character):
                 fighter[0].delete_save_file()
-                print(f"\n### {fighter[0].displayed_name()} has died. Game over! ###")
+                console.print(f"\n### {fighter[0].displayed_name()} has died. Game over! ###")
                 return "dead"
             else:
-                print(f"{fighters[1-i][0].displayed_name()} wins the fight!")
+                console.print(f"{fighters[1-i][0].displayed_name()} wins the fight!")
                 won_gold = fighter[0].gold
                 xpc      = (4*fighter[0].level)**2
                 won_xp   = random.randint(int(xpc*0.1), int(xpc*0.3))
                 fighters[1-i][0].gold += won_gold
                 fighters[1-i][0].xp   += won_xp
                 if isinstance(fighters[1-i][0], Character):
-                    print(f"{fighters[1-i][0].displayed_name()} gained {ctxt(f'{won_gold}', Colors.YELLOW)} gold and {ctxt(f'{won_xp}', Colors.BLUE)} experience points!")  
+                    console.print(f"{fighters[1-i][0].displayed_name()} gained {ctxt(f'{won_gold}', Colors.YELLOW)} gold and {ctxt(f'{won_xp}', Colors.BLUE)} experience points!")  
 
                 if isinstance(fighters[1-i][0], Character):
                     fighters[1-i][0].Check_level(randomize=False, debug=False)
                 else:
                     fighters[1-i][0].Check_level(randomize=True, debug=False)
             return
-    print(f"{ctxt('ERROR', Colors.RED)}: Fight ended without a winner. This should not happen.")
+    console.print(f"{ctxt('ERROR', Colors.RED)}: Fight ended without a winner. This should not happen.")
     return
 
 def fight_difficulty(character, monster):

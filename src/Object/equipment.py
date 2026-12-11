@@ -2,7 +2,7 @@
 import random
 from src.utils.random_generator import Rarity, random_rarity
 from src.Object.item import Item
-from src.utils.display import ctxt, Colors, dprint, ask_int
+from src.utils.display import ctxt, Colors, dprint, ask_int, console
 
 class Equipment(Item):
     def __init__(self):
@@ -64,7 +64,7 @@ class Equipment(Item):
 
     def equip(self, character, random_choice=False):
         if not random_choice:
-            print(f"this {self.displayed_name()} must be equipped in {Equipment_table[self.type]}\n")
+            console.print(f"this {self.displayed_name()} must be equipped in {Equipment_table[self.type]}\n")
 
         # check if slots are available
         available_slots = []
@@ -76,14 +76,14 @@ class Equipment(Item):
                 used_slots.append(slot)
 
         if len(available_slots) < 1 and len(used_slots) > 0:
-            print(f"All the available slots are already occupied")
-            print(f"Used slots : {used_slots}")
+            console.print(f"All the available slots are already occupied")
+            console.print(f"Used slots : {used_slots}")
 
         elif len(available_slots) > 0:
             idx = 0
             if len(available_slots) > 1 and not random_choice:
                 for i, slot in enumerate(available_slots):
-                    print(f"{i} - {slot}")
+                    console.print(f"{i} - {slot}")
                 idx = ask_int("\nEnter the index of the slot you want to use: ", 0, len(available_slots)-1)
 
             elif len(available_slots) > 1 and random_choice:
@@ -96,7 +96,7 @@ class Equipment(Item):
                 character.remove_from_inventory(self)
 
         else:
-            print("No slot available for this equipment.")
+            console.print("No slot available for this equipment.")
 
         return
 
@@ -118,12 +118,12 @@ class Equipment(Item):
         character.life          += self.maxlife
 
         if verbose:
-            print(f"\n{self.displayed_name()} has been equipped.")
-            print(f"constitution    {self.constitution:+3d} -> now -> {character.constitution}")
-            print(f"strength        {self.strength:+3d} -> now -> {character.strength}")
-            print(f"focus           {self.focus:+3d} -> now -> {character.focus}")
-            print(f"speed           {self.speed:+3d} -> now -> {character.speed}")
-            print(f"maxlife         {self.maxlife:+3d} -> now -> {character.maxlife}\n")
+            console.print(f"\n{self.displayed_name()} has been equipped.")
+            console.print(f"constitution    {self.constitution:+3d} -> now -> {character.constitution}")
+            console.print(f"strength        {self.strength:+3d} -> now -> {character.strength}")
+            console.print(f"focus           {self.focus:+3d} -> now -> {character.focus}")
+            console.print(f"speed           {self.speed:+3d} -> now -> {character.speed}")
+            console.print(f"maxlife         {self.maxlife:+3d} -> now -> {character.maxlife}\n")
 
         character.cr = character.calculate_cr()
 
@@ -136,26 +136,26 @@ class Equipment(Item):
         character.maxlife       -= self.maxlife
         character.life          = character.life-self.maxlife if character.life-self.maxlife > 1 else 1
 
-        print(f"\n{self.name} has been unequipped.")
-        print(f"constitution    -{self.constitution:+3d} -> now -> {character.constitution}")
-        print(f"strength        -{self.strength:+3d} -> now -> {character.strength}")
-        print(f"focus           -{self.focus:+3d} -> now -> {character.focus}")
-        print(f"speed           -{self.speed:+3d} -> now -> {character.speed}")
-        print(f"maxlife         -{self.maxlife:+3d} -> now -> {character.maxlife}\n")
+        console.print(f"\n{self.name} has been unequipped.")
+        console.print(f"constitution    -{self.constitution:+3d} -> now -> {character.constitution}")
+        console.print(f"strength        -{self.strength:+3d} -> now -> {character.strength}")
+        console.print(f"focus           -{self.focus:+3d} -> now -> {character.focus}")
+        console.print(f"speed           -{self.speed:+3d} -> now -> {character.speed}")
+        console.print(f"maxlife         -{self.maxlife:+3d} -> now -> {character.maxlife}\n")
         
         character.cr = character.calculate_cr()
 
     @staticmethod
     def equipment_mode(character):
-        print(f"\n{character.displayed_name()} Equipment mode")
+        console.print(f"\n{character.displayed_name()} Equipment mode")
         while True:
-            print(character.display_sheet())
-            print(character.display_inventory())
-            action = input("What would you like to do ? (e: equip, u: unequip, q: quit) ")
+            console.print(character.display_sheet())
+            console.print(character.display_inventory())
+            action = console.input("What would you like to do ? (e: equip, u: unequip, q: quit) ")
 
             if action.lower() == 'e':
                 if len(character.inventory) < 1:
-                    print("Inventory is empty.")
+                    console.print("Inventory is empty.")
                     continue
                 eqpmt_idx = ask_int("\nEnter the index of the equipment you want to use: ", 0, len(character.inventory)-1)
                 equipment = character.inventory[eqpmt_idx]
@@ -163,13 +163,13 @@ class Equipment(Item):
                     if equipment.level <= character.level:
                         equipment.equip(character)
                     else:
-                        print(f"\nLevel too low for this equipment, you need to be level {equipment.level} to equip it !\n")
+                        console.print(f"\nLevel too low for this equipment, you need to be level {equipment.level} to equip it !\n")
 
                     if len(character.inventory) < 1 :
                         break
 
                 else :
-                    print(f"This item can't be equipped")
+                    console.print(f"This item can't be equipped")
 
             elif action.lower() == 'u':
                 used_slots      = []
@@ -178,13 +178,13 @@ class Equipment(Item):
                         used_slots.append(slot)
 
                 if used_slots == []:
-                    print("No equipment equipped")
+                    console.print("No equipment equipped")
                 else:
                     for idx, slot in enumerate(used_slots):
-                        print(f"{idx} - {slot} : {character.equipment[slot].displayed_name()}")
+                        console.print(f"{idx} - {slot} : {character.equipment[slot].displayed_name()}")
                     index = ask_int("\nEnter the index of the equipment you want to remove: ", 0, len(used_slots)-1)
                     if index < 0 or index >= len(used_slots):
-                        print("Invalid index.")
+                        console.print("Invalid index.")
                         continue
                     else:
                         character.equipment[used_slots[index]].unequip(character,used_slots[index])
@@ -240,7 +240,7 @@ class Equipment(Item):
             if randomize:
                 action = random.randint(1, 5)
                 if debug:
-                    print(f"{self.displayed_name()} randomly chose to upgrade {stats[action]}!")
+                    console.print(f"{self.displayed_name()} randomly chose to upgrade {stats[action]}!")
             
             if action == 1:
                 self.constitution += 1
@@ -255,11 +255,11 @@ class Equipment(Item):
                 self.life       += 10
             credit -= 1
             if debug:
-                print(f"{self.displayed_name()} upgraded {stats[action]} to {getattr(self, stats[action])}!")
+                console.print(f"{self.displayed_name()} upgraded {stats[action]} to {getattr(self, stats[action])}!")
         self.cr = self.calculate_cr()
         if debug:
-            print(f"{self.displayed_name()} CR is now {self.cr}!")
-            print(self.display_stats(xp=True))
+            console.print(f"{self.displayed_name()} CR is now {self.cr}!")
+            console.print(self.display_stats(xp=True))
 
         # Get the price !
         all_stats_sum = self.maxlife/10 + self.rarity.value*5 + self.constitution + self.speed + self.strength + self.focus + self.level*4

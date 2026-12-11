@@ -1,8 +1,17 @@
 import builtins
-from src.utils.display import ask_int, strip_ansi, ctxt, Colors
+from src.utils.display import ask_int, ctxt, Colors, fside, visible_width
 
-def test_strip_ansi():
-    assert strip_ansi(ctxt("hello", Colors.RED)) == "hello"
+def test_ctxt_markup():
+    assert ctxt("hello", Colors.RED) == "[red]hello[/]"
+
+def test_visible_width_ignores_markup():
+    assert visible_width(ctxt("hello", Colors.RED)) == 5
+
+def test_fside_left():
+    assert fside("ab", side='left', width=5) == "ab   "
+
+def test_fside_right():
+    assert fside("ab", side='right', width=5) == "   ab"
 
 def test_ask_int_valid(monkeypatch):
     monkeypatch.setattr(builtins, "input", lambda prompt="": "3")

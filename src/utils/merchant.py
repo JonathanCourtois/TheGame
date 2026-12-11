@@ -2,8 +2,10 @@ from src.Object.character import Character, INVENTORY_SIZE
 from src.Object.item import Item
 from src.Object.equipment import Equipment
 import src.utils.random_generator as randgen
-from src.utils.display import ctxt, Colors, dprint, ask_int
+from src.utils.display import ctxt, Colors, dprint, ask_int, console
 import random
+from rich import box
+from rich.table import Table
 
 class Merchant(Character):
     def __init__(self) -> None:
@@ -20,7 +22,7 @@ class Merchant(Character):
 
     def trade(self, customer):
         self.customer = customer
-        print(f"{self.name}:\n\t{self.customer.displayed_name()}, Welcome to my store!\n")
+        console.print(f"{self.name}:\n\t{self.customer.displayed_name()}, Welcome to my store!\n")
         self.dialogue()
         return
 
@@ -51,10 +53,23 @@ class Merchant(Character):
         """
         Display the name and price of the items in the store.
         """
-        print(f"{self.name}'s lvl {self.level} Store:\n")
+        table = Table(box=box.SIMPLE_HEAD, title=f"{self.name}'s lvl {self.level} Store")
+        table.add_column("ID", justify="right")
+        table.add_column("Item")
+        table.add_column("Lvl", justify="right")
+        table.add_column("Rarity")
+        table.add_column("Price", justify="right")
         for i, item in enumerate(self.store):
-            gold_colored = f"{ctxt(f'{item.gold}', Colors.GREEN)}" if self.customer.gold >= item.gold else f"{ctxt(f'{item.gold}', Colors.RED)}"
-            print(f"ID : {i:2d} : {item.displayed_name():<40s} : lvl {item.level:2d} : {item.rarity.name} : {gold_colored} gold")
+            affordable = self.customer.gold >= item.gold
+            price_style = "gold" if affordable else "error"
+            table.add_row(
+                str(i),
+                item.displayed_name(),
+                str(item.level),
+                f"[rarity.{item.rarity.name}]{item.rarity.name}[/]",
+                f"[{price_style}]{item.gold}[/] gold",
+            )
+        console.print(table)
 
     def dialogue(self):
         """
@@ -63,44 +78,44 @@ class Merchant(Character):
         while True:
             self.display_store()
 
-            print(f"\nYour gold: {ctxt(f'{self.customer.gold}', Colors.YELLOW)}")
-            print(f"Your inventory items : {len(self.customer.inventory)}/{INVENTORY_SIZE}\n")
+            console.print(f"\nYour gold: {ctxt(f'{self.customer.gold}', Colors.YELLOW)}")
+            console.print(f"Your inventory items : {len(self.customer.inventory)}/{INVENTORY_SIZE}\n")
 
-            action = input("What would you like to do? (b: buy, s: sell, e: exit) ").lower()
+            action = console.input("What would you like to do? (b: buy, s: sell, e: exit) ").lower()
             if action == 'b':
                 self.buy_item()
             elif action == 's':
                 self.sell_item()
             elif action == 'e':
-                print("Goodbye!")
+                console.print("Goodbye!")
                 return
             else:
-                print("Action not recognized. Please try again.")
+                console.print("Action not recognized. Please try again.")
         
     def buy_item(self):
         """
         Buy an item from the store.
         """
         if len(self.store) <= 0:
-            print(f"The Merchant as {ctxt('nothing',Colors.RED)} to sell.")
+            console.print(f"The Merchant as {ctxt('nothing',Colors.RED)} to sell.")
             return
         
         item_index = ask_int("Enter the index of the item you want to buy: ", 0, len(self.store)-1)
         item = self.store[item_index]
         if self.customer.gold > item.gold:
             if len(self.customer.inventory) >= INVENTORY_SIZE:
-                print(f"{ctxt("You can't carry more than 4 items.",Colors.RED)}")
+                console.print(f"{ctxt("You can't carry more than 4 items.",Colors.RED)}")
             else:
-                print(f"\nYou bought {item.displayed_name()} for {ctxt(f'{item.gold}',Colors.YELLOW)} gold.\n")
+                console.print(f"\nYou bought {item.displayed_name()} for {ctxt(f'{item.gold}',Colors.YELLOW)} gold.\n")
                 # Add the item to the character's inventory
                 self.customer.inventory.append(item)
                 # character.inventory.append(item)
                 # Remove the item from the store
                 self.store.pop(item_index)
                 self.customer.gold -= item.gold
-                print(f"You have {ctxt(f'{self.customer.gold}',Colors.YELLOW)} gold left.\n")
+                console.print(f"You have {ctxt(f'{self.customer.gold}',Colors.YELLOW)} gold left.\n")
         else:
-            print("You don't have enough gold.")
+            console.print("You don't have enough gold.")
 
         return
     
@@ -109,17 +124,17 @@ class Merchant(Character):
         sell an item from the character inventory.
         """
         if len(self.customer.inventory) <= 0:
-            print(f"You have {ctxt('nothing',Colors.RED)} to sell.")
+            console.print(f"You have {ctxt('nothing',Colors.RED)} to sell.")
             return
         
-        print("Inventory:\n")
-        print(self.customer.display_inventory())
+        console.print("Inventory:\n")
+        console.print(self.customer.display_inventory())
         item_index = ask_int("Enter the index of the item you want to sell: ", 0, len(self.customer.inventory)-1)
         item = self.customer.inventory[item_index]
         
         self.customer.remove_from_inventory(item)
-        print(f"\n{item.displayed_name()} has been sell from your inventory for {ctxt(f'{item.gold}',Colors.YELLOW)} gold.")
+        console.print(f"\n{item.displayed_name()} has been sell from your inventory for {ctxt(f'{item.gold}',Colors.YELLOW)} gold.")
         self.customer.gold += item.gold
-        print(f"You have {ctxt(f'{self.customer.gold}',Colors.YELLOW)} gold left.")
+        console.print(f"You have {ctxt(f'{self.customer.gold}',Colors.YELLOW)} gold left.")
 
         return

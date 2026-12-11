@@ -2,7 +2,7 @@
 import random
 from src.utils.random_generator import Rarity
 from src.Object.entity import Entity
-from src.utils.display import ctxt, Colors
+from src.utils.display import ctxt, Colors, console
 
 class Item(Entity):
     """
@@ -60,20 +60,20 @@ class Item(Entity):
         # Check if it's healing potion
         if self.life > 0:
             character.heal(self.life)
-            print(f"\n{self.displayed_name()} has been used! You gained {ctxt(f'{self.life}', Colors.GREEN)} health point!")
+            console.print(f"\n{self.displayed_name()} has been used! You gained {ctxt(f'{self.life}', Colors.GREEN)} health point!")
         # else it's stat potion
         if "chest" in self.name.lower():
-            print(f"\n{self.displayed_name()} has been opened!")
+            console.print(f"\n{self.displayed_name()} has been opened!")
         if self.gold_amount > 0:
             character.gold += self.gold_amount
-            print(f"\nYou gained {ctxt(f'{self.gold_amount}', Colors.YELLOW)} gold!")
+            console.print(f"\nYou gained {ctxt(f'{self.gold_amount}', Colors.YELLOW)} gold!")
         if self.xp > 0:
             character.xp += self.xp
-            print(f"\nYou gained {ctxt(f'{self.xp}', Colors.BLUE)} experience points!") 
+            console.print(f"\nYou gained {ctxt(f'{self.xp}', Colors.BLUE)} experience points!") 
         # Remove the item from the inventory
         character.remove_from_inventory(self)
         character.Check_level()
-        print(f"")
+        console.print(f"")
     
     @staticmethod
     def generate_random_item(level:int = None, rarity:Rarity = None):
@@ -138,18 +138,18 @@ item_list = {
 
 if __name__ == "__main__":
     item = Item()
-    print(item.display_sheet())
-    print(item.displayed_name())
+    console.print(item.display_sheet())
+    console.print(item.displayed_name())
     
     item = Item.generate_random_item()
-    print(item.display_sheet())
-    print(item.displayed_name())
+    console.print(item.display_sheet())
+    console.print(item.displayed_name())
     item = Item.generate_random_item()
-    print(item.display_sheet())
-    print(item.displayed_name())
+    console.print(item.display_sheet())
+    console.print(item.displayed_name())
     item = Item.generate_random_item()
-    print(item.display_sheet())
-    print(item.displayed_name())
+    console.print(item.display_sheet())
+    console.print(item.displayed_name())
     item = Item.generate_random_item()
-    print(item.display_sheet())
-    print(item.displayed_name())
+    console.print(item.display_sheet())
+    console.print(item.displayed_name())

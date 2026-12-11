@@ -1,7 +1,12 @@
 # -*- coding: utf-8 -*-
 import random
 from src.utils.random_generator import random_rarity, Rarity, roll_d
-from src.utils.display import color_text_from_rarity, ctxt, Colors, dprint, center_ansi, fside
+from src.utils.display import color_text_from_rarity, ctxt, Colors, dprint, fside, console
+from rich import box
+from rich.console import Group
+from rich.panel import Panel
+from rich.table import Table
+from rich.text import Text
 
 class Entity:
     def __init__(self):
@@ -65,111 +70,57 @@ class Entity:
 
     def display_sheet(self, equipment=False, inventory=False, xp=False):
         """
-        Display the stats in a sheet format:
-        # HEADER #
-        # Stat 0 | equipment 0 #
-        # Stat 1 | equipment 1 #
-        # ...
-        # Stat n | #
-        # Inventory #
+        Build the entity sheet as a Rich renderable: a Panel (title = rarity-colored
+        name + class) containing the stats table, and optionally the equipment grid
+        and the inventory grid. Width adapts to the terminal automatically.
         """
-        # HEADER
-        sw = 120 # Sheet width
-        np = 20 # Name padding
-        ep = 12 # Equipment padding
-        cp = 15 # Empty Cell padding
-        vp = 11 # Stat Value padding
-        st = 14 # Stat padding
-        ip = 45 # Inventory padding
-        
-        Header  = f"# Name : {color_text_from_rarity(f'{self.name:^{np}s}', self.rarity)} :"
-        class_slot = f"Class {color_text_from_rarity(f'{self.rarity.name:1s}', self.rarity)}"
-        Header += f"{class_slot:^{vp+11}s}"
-        if equipment:
-            Header += f"{'#'*(sw-vp-np-29)}"
-        Header += f"#\n"
+        rarity = f"rarity.{self.rarity.name}"
+        title = Text.assemble((self.name, rarity), (f"  Class {self.rarity.name}", rarity))
 
-        sheet = f"{Header}# Level {'-'*(st+7)} :{self.level:^{vp}d}"
-        eq_h = ''
-        if equipment:
-            eq_h = f"#{' ':{cp}s}⌈{' Head':^{ep}s}⌉{' ':{cp}s}"
-            eq_h += f"⌈{' Neck':^{ep}s}⌉ "
-
-        sheet += f"{eq_h}#\n"
-        sheet = f"{sheet}# CR {'-'*(st+10)} :{self.cr:^{vp}d}"
-        if equipment:
-            eq_h = f"#{' ':{cp}s}⌊{center_ansi(self.get_equipment_name('head'),ep)}⌋{' ':{cp}s}"
-            eq_h += f"⌊{center_ansi(self.get_equipment_name('neck'),ep)}⌋ "
-        sheet += f"{eq_h}#\n"
-
-        sheet = f"{sheet}# Life {'-'*(st+8)} :{ctxt(f'{self.life:>{int(vp/2)}d}',Colors.GREEN)}/{ctxt(f'{self.maxlife:<{int(vp/2)}d}',Colors.GREEN)}"
-        if equipment:
-            eq_h = f"# ⌈{'Left  Hand':^{ep}s}⌉"
-            eq_h += f"⌈{'Body':^{ep}s}⌉"
-            eq_h += f"⌈{'Right Hand':^{ep}s}⌉ "
-            eq_h += f"⌈{'Belt':^{ep}s}⌉ "
-        sheet += f"{eq_h}#\n"
-
-        sheet += f"# Constitution {'-'*(st)} :{self.constitution:^{vp}d}"
-        if equipment:
-            eq_h = f"# ⌊{center_ansi(self.get_equipment_name('left hand'),ep)}⌋"
-            eq_h += f"⌊{center_ansi(self.get_equipment_name('body'),ep)}⌋"
-            eq_h += f"⌊{center_ansi(self.get_equipment_name('right hand'),ep)}⌋ "
-            eq_h += f"⌊{center_ansi(self.get_equipment_name('belt'),ep)}⌋ "
-        sheet += f"{eq_h}#\n"
-
-        sheet += f"# Speed {'-'*(st+7)} :{self.speed:^{vp}d}"
-        if equipment:
-            eq_h = f"#{' ':{cp}s}⌈{'Legs':^{ep}s}⌉{' ':{cp}s}"
-            eq_h += f"⌈{'Ring 1':^{ep}s}⌉ "
-        sheet += f"{eq_h}#\n"
-
-        sheet += f"# Strength {'-'*(st+4)} :{self.strength:^{vp}d}"
-        if equipment:
-            eq_h = f"#{' ':{cp}s}⌊{center_ansi(self.get_equipment_name('legs'),ep)}⌋{' ':{cp}s}"
-            eq_h += f"⌊{center_ansi(self.get_equipment_name('ring1'),ep)}⌋ "
-        sheet += f"{eq_h}#\n"
-
-        sheet += f"# Focus {'-'*(st+7)} :{self.focus:^{vp}d}"
-        if equipment:
-            eq_h = f"#{' ':{cp}s}⌈{'Feet':^{ep}s}⌉{' ':{cp}s}"
-            eq_h += f"⌈{'Ring 2':^{ep}s}⌉ "
-        sheet += f"{eq_h}#\n"
-
-        sheet += f"# Gold {'-'*(st+8)} :{ctxt(f'{self.gold:^{vp}d}',Colors.YELLOW)}"
-        if equipment:
-            eq_h = f"#{' ':{cp}s}⌊{center_ansi(self.get_equipment_name('feet'),ep)}⌋{' ':{cp}s}"
-            eq_h += f"⌊{center_ansi(self.get_equipment_name('ring2'),ep)}⌋ "
-        sheet += f"{eq_h}#\n"
-
+        stats = Table(box=None, show_header=False, pad_edge=False, padding=(0, 1))
+        stats.add_column("stat", style="bold", no_wrap=True)
+        stats.add_column("value", justify="right")
+        stats.add_row("Level", str(self.level))
+        stats.add_row("CR", str(self.cr))
+        stats.add_row("Life", f"[{self.life_color()}]{self.life}[/]/{self.maxlife}")
+        stats.add_row("Constitution", str(self.constitution))
+        stats.add_row("Speed", str(self.speed))
+        stats.add_row("Strength", str(self.strength))
+        stats.add_row("Focus", str(self.focus))
+        stats.add_row("Gold", f"[gold]{self.gold}[/]")
         if xp:
-            sheet += f"# XP {'-'*(st+10)} :{ctxt(f'{self.xp:>{int(vp/2)}d}',Colors.CYAN)}/{ctxt(f'{(4*self.level)**2:<{int(vp/2)}d}',Colors.CYAN)}"
-            if equipment:
-                sheet += f"#{' '*(4*cp-1)}#\n"
-            else:
-                sheet += f"#\n"
+            stats.add_row("XP", f"[xp]{self.xp}[/]/{(4 * self.level) ** 2}")
+
+        parts = []
+        if equipment:
+            eq = Table(box=box.ROUNDED, title="Equipment", show_header=False, pad_edge=False, padding=(0, 1))
+            eq.add_column("slot", style="bold")
+            eq.add_column("item")
+            for slot in ['head', 'neck', 'left hand', 'body', 'right hand', 'belt',
+                         'legs', 'ring1', 'feet', 'ring2']:
+                name = self.get_equipment_name(slot)
+                eq.add_row(slot, name if name not in ("----", "E Error") else "[dim]empty[/]")
+            grid = Table.grid(padding=(0, 2))
+            grid.add_column()
+            grid.add_column()
+            grid.add_row(stats, eq)
+            parts.append(grid)
+        else:
+            parts.append(stats)
 
         if inventory:
-            # sheet += self.display_inventory_sheet(name_only=True)
-            sheet += f"# Inventory {'#'*(st+5+vp+1+4*cp)}\n"
-            inventory = ""
-            list_idx = 0
-            for i in range(2):
-                for j in range(2):
-                    name = self.get_inventory_item_name(list_idx)
-                    inventory += f"# [{center_ansi(name, ip)}] #"
-                    list_idx += 1
-                    if j == 0:
-                        inventory += " "
-                inventory += f"\n"
-            sheet += f"{inventory}"
+            inv = Table(box=box.SQUARE, title="Inventory", show_header=False, pad_edge=False)
+            inv.add_column()
+            inv.add_column()
+            for row in range(2):
+                cells = []
+                for col in range(2):
+                    name = self.get_inventory_item_name(row * 2 + col)
+                    cells.append(name if name != 'Empty' else "[dim]Empty[/]")
+                inv.add_row(*cells)
+            parts.append(inv)
 
-        if inventory or equipment:
-            sheet += f"{'#'*(2*ip+ep+1)}\n"
-        else:
-            sheet += f"{'#'*(np+st+vp-2)}\n"
-
-        return sheet
+        return Panel(Group(*parts), title=title, border_style="blue", padding=(1, 2))
 
     def calculate_cr(self):
         """
@@ -241,14 +192,20 @@ class Entity:
 
     def life_color(self):
         """
-        Returns the color of the life based on the current life.
+        Returns the Rich style of the life bar based on the current life.
         """
         if self.life < self.maxlife*0.2:
-            return Colors.RED
+            return "life.critical"
         elif self.life < self.maxlife*0.5:
-            return Colors.YELLOW
+            return "life.low"
         else:
-            return Colors.GREEN
+            return "life"
+
+    def life_bar(self, width=20):
+        """Markup string of a life bar, colored by the current life ratio."""
+        ratio = max(0.0, min(1.0, self.life / self.maxlife)) if self.maxlife else 0.0
+        filled = int(ratio * width)
+        return ctxt("\u2588" * filled + "\u2591" * (width - filled), self.life_color())
 
     def life_status(self, add_name=False):
         """
@@ -275,7 +232,7 @@ class Entity:
         self.life += amount
         if self.life > self.maxlife:
             self.life = self.maxlife
-        print(f"{self.displayed_name()} heals and{self.life_status()}")
+        console.print(f"{self.displayed_name()} heals and{self.life_status()}")
 
     def rename(self, name):
         """
@@ -284,7 +241,7 @@ class Entity:
         rename_display = f"{self.displayed_name()} has been renamed to "
         self.name = name
         rename_display += f"{self.displayed_name()} !"
-        print(rename_display)
+        console.print(rename_display)
 
     def Check_level(self, randomize=False, debug=False):
         """
@@ -295,12 +252,12 @@ class Entity:
         while self.xp >= (4*self.level)**2: # Level up condition
             self.xp -=  (4*self.level)**2
             if self.level >= self.maxlevel:
-                print(f"{self.displayed_name()} is already at max level!")
+                console.print(f"{self.displayed_name()} is already at max level!")
                 return
             self.level += 1
             credits += 1
         if credits > 0 :
-            print(f"{self.displayed_name()} leveled up! New level: {self.level}")
+            console.print(f"{self.displayed_name()} leveled up! New level: {self.level}")
             self.upgrade_stats(credit=credits, randomize=randomize, debug=debug)
 
         return 
@@ -310,7 +267,7 @@ class Entity:
         Gain xp and check if the entity levels up.
         """
         self.xp += xp
-        print(f"{self.displayed_name()} gained {xp} XP!")
+        console.print(f"{self.displayed_name()} gained {xp} XP!")
         self.Check_level(randomize=randomize, debug=debug)
 
     def upgrade_stats(self, credit=1, randomize=False, debug=False):
@@ -328,21 +285,21 @@ class Entity:
             if randomize:
                 action = random.randint(1, 5)
                 if debug:
-                    print(f"{self.displayed_name()} randomly chose to upgrade {stats[action]}!")
+                    console.print(f"{self.displayed_name()} randomly chose to upgrade {stats[action]}!")
             else:
-                print(f"\n{self.display_sheet(equipment=True, inventory=True, xp=True)}")
-                print(f"{self.displayed_name()} has {credit} upgrade credits left.")
-                print("Available stats to upgrade:")
+                console.print(self.display_sheet(equipment=True, inventory=True, xp=True))
+                console.print(f"{self.displayed_name()} has {credit} upgrade credits left.")
+                console.print("Available stats to upgrade:")
                 for i, stat in stats.items():
-                    print(f"{i} - {stat}")
-                action = input("Enter the number of the stat you want to upgrade: ")
+                    console.print(f"{i} - {stat}")
+                action = console.input("Enter the number of the stat you want to upgrade: ")
                 try:
                     action = int(action)
                     if action < 1 or action > 5:
-                        print("Invalid input. Please enter a number between 1 and 5.")
+                        console.print("Invalid input. Please enter a number between 1 and 5.")
                         continue
                 except ValueError:
-                    print("Invalid input. Please enter a number.")
+                    console.print("Invalid input. Please enter a number.")
                     continue
             if action == 1:
                 self.constitution += 1
@@ -357,11 +314,11 @@ class Entity:
                 self.life       += 10
             credit -= 1
             if debug:
-                print(f"{self.displayed_name()} upgraded {stat_names[action]} to {getattr(self, stat_names[action])}!")
+                console.print(f"{self.displayed_name()} upgraded {stat_names[action]} to {getattr(self, stat_names[action])}!")
         self.cr = self.calculate_cr()
         if debug:
-            print(f"{self.displayed_name()} CR is now {self.cr}!")
-            print(self.display_stats(xp=True))
+            console.print(f"{self.displayed_name()} CR is now {self.cr}!")
+            console.print(self.display_stats(xp=True))
 
     def generate(self, level:int = None, rarity:Rarity = None):
         """
@@ -388,7 +345,7 @@ class Entity:
 
 if __name__ == "__main__":
     entity = Entity()
-    print(entity.display_stats())
+    console.print(entity.display_stats())
     entity.attack()
     entity.defend(5, 3)
     entity.heal(5)
@@ -398,12 +355,12 @@ if __name__ == "__main__":
     for i in range(10):
         rentity = Entity().generate()
         rentity.rename("RandomEntity")
-        print(rentity.display_stats())
+        console.print(rentity.display_stats())
     
     rentity = Entity().generate(level=25)
     rentity.xp = 10000
     for i in range(2**3):
         a,b,x = bin(i)[2:].zfill(3)
-        print(rentity.display_sheet(inventory=bool(int(a)), equipment=bool(int(b)), xp=bool(int(x))))
+        console.print(rentity.display_sheet(inventory=bool(int(a)), equipment=bool(int(b)), xp=bool(int(x))))
     rentity.display_sheet(equipment=True, inventory=True, xp=True)
         

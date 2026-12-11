@@ -1,6 +1,6 @@
 from src.utils.random_generator import Rarity, roll_d
 import random
-from src.utils.display import color_text_from_rarity, ctxt, Colors, dprint, fside
+from src.utils.display import color_text_from_rarity, ctxt, Colors, dprint, fside, console
 from src.Object.entity import Entity
 from src.Object.equipment import Equipment
 
@@ -53,10 +53,7 @@ class Monster(Entity):
         Roll attack stats.
         Returns a tuple of hit and damage.
         """
-        life_bar = f"{'\u0190>'*int((self.life*(80-len(self.name))/self.maxlife)/2)} "
-        c_life_bar = ctxt(life_bar, self.life_color())
-
-        combat_log  = f"{fside(c_life_bar+self.displayed_name(), side='right')}\n"
+        combat_log  = f"{fside(self.life_bar() + ' ' + self.displayed_name(), side='right')}\n"
 
         return super().attack(combat_log=combat_log, log_side='right')
 
@@ -65,10 +62,8 @@ class Monster(Entity):
         Roll the defence against an attack.
         If the hit is greater than the CA, reduce life by damage.
         """
-        life_bar = f"{'\u0190>'*int((self.life*(80-len(self.name))/self.maxlife)/2)} "
-        c_life_bar = ctxt(life_bar, self.life_color()) 
         
-        combat_log += f"{fside(c_life_bar+self.displayed_name(), side='right')}\n"
+        combat_log += f"{fside(self.life_bar() + ' ' + self.displayed_name(), side='right')}\n"
         
         return  super().defend(hit, damage, combat_log=combat_log, log_side='right')
     
@@ -86,7 +81,7 @@ class Monster(Entity):
         for slot in self.equipment.keys():
             if roll_d(100) <= 3 :
                 eqpt = Equipment.generate_random_equipment(level=random.randint(1,self.level), rarity=None, type=slot)
-                dprint(eqpt.display_sheet())
+                console.print(eqpt.display_sheet(), style='debug')
                 eqpt.equip(self, random_choice=True)
 
 

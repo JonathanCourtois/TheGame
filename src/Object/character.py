@@ -2,7 +2,7 @@
 import os
 import random
 from src.utils.random_generator import Rarity
-from src.utils.display import color_text_from_rarity, ctxt, Colors, dprint, fside, ask_int
+from src.utils.display import color_text_from_rarity, ctxt, Colors, dprint, fside, ask_int, console
 from src.Object.entity import Entity
 from src.Object.item import Item
 from src.Object.equipment import Equipment
@@ -25,7 +25,7 @@ class Character(Entity):
     
     def display_stats(self, cr:bool=True, life:bool=True, cst:bool=True, spd:bool=True, strg:bool=True, fcs:bool=True,
                       gold:bool=True, xp:bool=True, maxlife:bool=False):
-        print(f"Deprecated method display_stats, use display_sheet instead.")
+        console.print(f"Deprecated method display_stats, use display_sheet instead.")
         stats = super().display_stats(cr=cr, life=life, cst=cst, spd=spd, strg=strg, fcs=fcs,gold=gold, xp=xp)
         # ADD Inventory Display
         stats += self.display_equipment(name_only=True)
@@ -112,56 +112,56 @@ class Character(Entity):
         Allows droping, using and equipping items.
         """
         while True:
-            print("Inventory Management:\n")
-            print(self.display_inventory())
-            action = input("What would you like to do? (s: show item stats, d: drop, e: equipment, u: use, q: quit) ").lower()
+            console.print("Inventory Management:\n")
+            console.print(self.display_inventory())
+            action = console.input("What would you like to do? (s: show item stats, d: drop, e: equipment, u: use, q: quit) ").lower()
 
             if action == 's':
-                print(self.display_inventory())
+                console.print(self.display_inventory())
 
             elif action == 'd':
                 if len(self.inventory) < 1:
-                    print("Inventory is empty.")
+                    console.print("Inventory is empty.")
                     continue
                 item_index = ask_int("\nEnter the index of the item you want to drop: ", 0, len(self.inventory)-1)
                 item = self.inventory[item_index]
                 self.remove_from_inventory(item)
-                print(f"\n{item.displayed_name()} has been dropped from your inventory.")
+                console.print(f"\n{item.displayed_name()} has been dropped from your inventory.")
 
             elif action == 'e':
                 Equipment.equipment_mode(self)
 
             elif action == 'u':
                 if len(self.inventory) < 1:
-                    print("Inventory is empty.")
+                    console.print("Inventory is empty.")
                     continue
                 item_index = ask_int("\nEnter the index of the item you want to use: ", 0, len(self.inventory)-1)
                 item = self.inventory[item_index]
                 if item.isusable() :
                     self.use_item(item)
                 else :
-                    print(f"This item can't be used")
+                    console.print(f"This item can't be used")
 
             elif action == 'q':
-                print("Exiting inventory management.")
+                console.print("Exiting inventory management.")
                 return
             else:
-                print("Action not recognized. Please try again.")
+                console.print("Action not recognized. Please try again.")
         
     def add_to_inventory(self, item):
         if len(self.inventory) < INVENTORY_SIZE:
             self.inventory.append(item)
-            print(f"{item.displayed_name()} Added to your inventory")
+            console.print(f"{item.displayed_name()} Added to your inventory")
             return True
         else:
-            print("Inventory is full!\n")
+            console.print("Inventory is full!\n")
             return False
 
     def remove_from_inventory(self, item):
         if item in self.inventory:
             self.inventory.remove(item)
         else:
-            print("Item not found in inventory!")
+            console.print("Item not found in inventory!")
 
     def use_item(self, item):
         """
@@ -170,23 +170,20 @@ class Character(Entity):
         if item in self.inventory:
             if isinstance(item, Item) : #or isinstance(item, Chest):
                 if item.level > self.level:
-                    print(f"{item.displayed_name()} is too high level for you!\n")
+                    console.print(f"{item.displayed_name()} is too high level for you!\n")
                 else:
                     item.use_item(self)
             else:
-                print("Item is not usable.\n")
+                console.print("Item is not usable.\n")
         else:
-            print("Item not found in inventory!\n")
+            console.print("Item not found in inventory!\n")
 
     def attack(self):
         """
         Roll attack stats.
         Returns a tuple of hit and damage.
         """
-        life_bar = f" {'<3'*int((self.life*(80-len(self.name))/self.maxlife)/2)}"
-        c_life_bar = ctxt(life_bar, self.life_color())
-
-        combat_log = f"{fside(self.displayed_name()+c_life_bar, side='left')}\n"
+        combat_log = f"{fside(self.displayed_name() + ' ' + self.life_bar(), side='left')}\n"
 
         return super().attack(combat_log=combat_log, log_side='left')
 
@@ -195,10 +192,7 @@ class Character(Entity):
         Roll the defence against an attack.
         If the hit is greater than the CA, reduce life by damage.
         """
-        life_bar = f" {'<3'*int((self.life*(80-len(self.name))/self.maxlife)/2)}"
-        c_life_bar = ctxt(life_bar, self.life_color())
-
-        combat_log += f"{fside(self.displayed_name()+c_life_bar, side='left')}\n"
+        combat_log += f"{fside(self.displayed_name() + ' ' + self.life_bar(), side='left')}\n"
         
         return  super().defend(hit, damage, combat_log=combat_log, log_side='left')
     
@@ -230,9 +224,9 @@ class Character(Entity):
         """
         Save the character's stats to a file.
         """
-        action = input(f"Do you want to save the character {self.displayed_name()} {self.rarity.name} lvl:{self.level} ? (y/n): ")
+        action = console.input(f"Do you want to save the character {self.displayed_name()} {self.rarity.name} lvl:{self.level} ? (y/n): ")
         if action.lower() != 'y':
-            print("Character not saved.")
+            console.print("Character not saved.")
             return
         # check if the save/characters.pkl file exists
         if not os.path.exists("save"):
@@ -251,29 +245,29 @@ class Character(Entity):
                     if i not in characters.keys():
                         self.uid = i
                         break
-                print(f"Saving - {self.displayed_name()} {self.rarity.name} lvl: {self.level}\n")
+                console.print(f"Saving - {self.displayed_name()} {self.rarity.name} lvl: {self.level}\n")
                 characters[self.uid] = self
                 break
 
             elif self.uid < 1 and len(characters) >= 10: # new character not loaded and save slot full
-                action = input("Save slots are full. Do you want to delete another character? (y/n) ")
+                action = console.input("Save slots are full. Do you want to delete another character? (y/n) ")
                 if action.lower() == 'y':
                     self.manage_save(delete_mode=True)
                     continue # reload the save file: a slot should now be free
                 else:
-                    print("Character not saved.")
+                    console.print("Character not saved.")
                     return
 
             else: # character is a previous loaded one
-                print(f"Character already exists :")
-                print(f"old : {characters[self.uid].displayed_name()} {characters[self.uid].rarity.name} lvl: {characters[self.uid].level}")
-                action = input(f"new : {self.displayed_name()} {self.rarity.name} lvl: {self.level}\nDo you want to overwrite it? (y/n): ")
+                console.print(f"Character already exists :")
+                console.print(f"old : {characters[self.uid].displayed_name()} {characters[self.uid].rarity.name} lvl: {characters[self.uid].level}")
+                action = console.input(f"new : {self.displayed_name()} {self.rarity.name} lvl: {self.level}\nDo you want to overwrite it? (y/n): ")
                 if action.lower() == 'y':
                     characters[self.uid] = self
-                    print("Character overwrited.")
+                    console.print("Character overwrited.")
                     break
                 else:
-                    print("Character not saved.")
+                    console.print("Character not saved.")
                     return
 
         with open("save/characters.pkl", "wb") as f:
@@ -285,10 +279,10 @@ class Character(Entity):
         Delete the character's save file.
         """
         if not os.path.exists("save"):
-            print("Save directory does not exist.")
+            console.print("Save directory does not exist.")
             return None
         if not os.path.exists(save_file):
-            print("Characters save file does not exist.")
+            console.print("Characters save file does not exist.")
             return None
         
         # load the existing characters
@@ -300,9 +294,9 @@ class Character(Entity):
             del characters[self.uid]
             with open(save_file, "wb") as f:
                 pkl.dump(characters, f)
-            print(f"Character {character_name} deleted.")
+            console.print(f"Character {character_name} deleted.")
         else:
-            print(f"Character {self.displayed_name()} not found in save file.")
+            console.print(f"Character {self.displayed_name()} not found in save file.")
 
     @staticmethod
     def manage_save(save_file="save/characters.pkl", delete_mode=False):
@@ -310,10 +304,10 @@ class Character(Entity):
         manage_save character's from a file.
         """
         if not os.path.exists("save"):
-            print("Save directory does not exist.")
+            console.print("Save directory does not exist.")
             return None
         if not os.path.exists(save_file):
-            print("Characters save file does not exist.")
+            console.print("Characters save file does not exist.")
             return None
         
         # load the existing characters
@@ -322,14 +316,14 @@ class Character(Entity):
 
         if len(characters) > 0:
             action = (f"{len(characters)} characters found. Do you want to load or manage the saves (m) OR start with a new character (n): ")
-            action = input(action) if not delete_mode else 'm'
+            action = console.input(action) if not delete_mode else 'm'
 
             if action.lower() == 'm':
                 while True:
                     for i, (uid, character) in enumerate(characters.items()):
-                        print(f"{i} - {character.displayed_name()} {character.rarity.name} lvl: {character.level}")
+                        console.print(f"{i} - {character.displayed_name()} {character.rarity.name} lvl: {character.level}")
                     
-                    action = input("Do you want to load a character (l), delete one (d) or start with a new other one (n)? ") if not delete_mode else 'd'
+                    action = console.input("Do you want to load a character (l), delete one (d) or start with a new other one (n)? ") if not delete_mode else 'd'
 
                     if action.lower() == 'd':
                         index = ask_int("Enter the index of the character you want to delete: ", 0, len(characters)-1)
@@ -341,49 +335,49 @@ class Character(Entity):
                                 pkl.dump(characters, f)
                             with open(save_file, "rb") as f:
                                 characters = pkl.load(f)
-                            print(f"Character {character_name} deleted.")
+                            console.print(f"Character {character_name} deleted.")
                         else:
-                            print("Invalid index. No character deleted.")
+                            console.print("Invalid index. No character deleted.")
                         if delete_mode:
                             return None
 
                     elif action.lower() == 'l':
-                        action = input("Enter the index of the character you want to load: ")
+                        action = console.input("Enter the index of the character you want to load: ")
                         try:
                             index = int(action)
                             if 0 <= index < len(characters):
                                 # LOAD Character
                                 character_uid = list(characters.keys())[index]
                                 character_name = characters[character_uid].displayed_name()
-                                print(f"Loading character: {character_name}")
+                                console.print(f"Loading character: {character_name}")
 
                                 return characters[character_uid]
                             else:
-                                print("Invalid index. No character loaded.")
+                                console.print("Invalid index. No character loaded.")
                         except ValueError:
-                            print("Invalid input. No character loaded.")
+                            console.print("Invalid input. No character loaded.")
                         return None
                     
                     else:
                         return None     
 
                     if len(characters) <= 0:  
-                        print("No more characters to load.\n")
+                        console.print("No more characters to load.\n")
                         return None
             else:
                 return None
             
         else:
-            print("No character save found.")
+            console.print("No character save found.")
 
         return None
 
 if __name__ == "__main__":
-    print("Basic Character Test")
+    console.print("Basic Character Test")
     character = Character()
-    print(character.display_stats())
-    print("Random Character Test")
+    console.print(character.display_stats())
+    console.print("Random Character Test")
     rcharacter = Character().generate()
-    print(rcharacter.display_stats())
-    print("Character Sheet Test")
-    print(character.display_sheet())
+    console.print(rcharacter.display_stats())
+    console.print("Character Sheet Test")
+    console.print(character.display_sheet())
