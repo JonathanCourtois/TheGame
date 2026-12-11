@@ -1,11 +1,9 @@
 # -*- coding: utf-8 -*-
 import sys
 import select
-import os
 import time
 import re
-sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-import src.Utils.random_generator as randgen
+import src.utils.random_generator as randgen
 
 from platform import system
 if system() == 'Windows':

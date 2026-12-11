@@ -1,10 +1,10 @@
 import random
 from src.Object.character import Character
 from src.Object.monster import Monster
-from src.Utils.merchant import Merchant
-import src.Utils.random_generator as randgen
-import src.Utils.fight as fight
-import src.Utils.display as dsp
+from src.utils.merchant import Merchant
+import src.utils.random_generator as randgen
+import src.utils.fight as fight
+import src.utils.display as dsp
 import os
 
 version = "v0.2"

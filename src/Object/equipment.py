@@ -1,11 +1,8 @@
 # -*- coding: utf-8 -*-
-import sys
-import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import random
-from src.Utils.random_generator import Rarity, random_rarity
+from src.utils.random_generator import Rarity, random_rarity
 from src.Object.item import Item
-from src.Utils.display import ctxt, Colors, dprint
+from src.utils.display import ctxt, Colors, dprint
 
 class Equipment(Item):
     def __init__(self):

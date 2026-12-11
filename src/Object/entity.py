@@ -1,10 +1,7 @@
 # -*- coding: utf-8 -*-
-import sys
-import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import random
-from src.Utils.random_generator import random_rarity, Rarity, roll_d, roll_n_d
-from src.Utils.display import color_text_from_rarity, ctxt, Colors, dprint, center_ansi, fside
+from src.utils.random_generator import random_rarity, Rarity, roll_d, roll_n_d
+from src.utils.display import color_text_from_rarity, ctxt, Colors, dprint, center_ansi, fside
 
 class Entity:
     def __init__(self):

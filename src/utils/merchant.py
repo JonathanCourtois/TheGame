@@ -1,8 +1,8 @@
 from src.Object.character import Character
 from src.Object.item import Item
 from src.Object.equipment import Equipment
-import src.Utils.random_generator as randgen
-from src.Utils.display import ctxt, Colors, dprint
+import src.utils.random_generator as randgen
+from src.utils.display import ctxt, Colors, dprint
 import random
 
 class Merchant(Character):

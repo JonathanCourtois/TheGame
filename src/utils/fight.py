@@ -1,12 +1,9 @@
 # -*- coding: utf-8 -*-
-import sys
-import os
-sys.path.append(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 import random
 from src.Object.character import Character
 from src.Object.monster import Monster
-from src.Utils.display import ctxt, Colors, timed_input
-from src.Utils.random_generator import random_rarity, roll_d, roll_n_d
+from src.utils.display import ctxt, Colors, timed_input
+from src.utils.random_generator import random_rarity, roll_d, roll_n_d
 
 def fight(fighters_list:list):
     """
