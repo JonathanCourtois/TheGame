@@ -2,7 +2,7 @@
 import os
 import random
 from src.utils.random_generator import random_rarity, Rarity
-from src.utils.display import color_from_rarity, color_text_from_rarity, ctxt, Colors, dprint, fside
+from src.utils.display import color_from_rarity, color_text_from_rarity, ctxt, Colors, dprint, fside, ask_int
 from src.Object.entity import Entity
 from src.Object.item import Item
 from src.Object.equipment import Equipment
@@ -53,15 +53,19 @@ class Character(Entity):
         """
         inv_str = "equipment:\n"
         if name_only:
-            for i, item in enumerate(self.equipment):
+            for item in self.equipment:
                 if self.equipment[item] is not None:
-                    raise NotImplementedError("Display equipment not implemented yet.")
+                    inv_str += f"{item:^12s} : {self.equipment[item].displayed_name():^16s} | "
                 else:
                     inv_str += f"{item:^12s} : {'Empty':^16s} | "
-                    if item in ['feet', 'right hand', 'belt']:
-                        inv_str += "\n"
-        else:   
-            raise NotImplementedError("Display equipment not implemented yet.")
+                if item in ['feet', 'right hand', 'belt']:
+                    inv_str += "\n"
+        else:
+            for slot, eqpt in self.equipment.items():
+                if eqpt is not None:
+                    inv_str += f"{slot:^12s} : {eqpt.displayed_name()}\n{eqpt.display_stats()}\n"
+                else:
+                    inv_str += f"{slot:^12s} : {'Empty':^16s}\n"
         return inv_str
 
     def get_equipment_name(self, slot):
@@ -113,10 +117,10 @@ class Character(Entity):
             print(self.display_inventory())
 
         elif action.lower() == 'd':
-            item_index = int(input("\nEnter the index of the item you want to drop: "))
-            if item_index < 0 or item_index >= len(self.inventory):
-                print("Invalid index.")
+            if len(self.inventory) < 1:
+                print("Inventory is empty.")
                 return
+            item_index = ask_int("\nEnter the index of the item you want to drop: ", 0, len(self.inventory)-1)
             item = self.inventory[item_index]
             self.remove_from_inventory(item)
             print(f"\n{item.displayed_name()} has been dropped from your inventory.")
@@ -125,10 +129,10 @@ class Character(Entity):
             Equipment.equipment_mode(self)
         
         elif action.lower() == 'u':
-            item_index = int(input("\nEnter the index of the item you want to use: "))
-            if item_index < 0 or item_index >= len(self.inventory):
-                print("Invalid index.")
+            if len(self.inventory) < 1:
+                print("Inventory is empty.")
                 return
+            item_index = ask_int("\nEnter the index of the item you want to use: ", 0, len(self.inventory)-1)
             item = self.inventory[item_index]
             if item.isusable() :
                 self.use_item(item)
@@ -287,7 +291,7 @@ class Character(Entity):
             characters = pkl.load(f)
         
         if self.uid in characters:
-            character_name = characters[character_uid].displayed_name()
+            character_name = characters[self.uid].displayed_name()
             del characters[self.uid]
             with open(save_file, "wb") as f:
                 pkl.dump(characters, f)
@@ -323,7 +327,7 @@ class Character(Entity):
                     action = input("Do you want to load a character (l), delete one (d) or start with a new other one (n)? ") if not delete_mode else 'd'
 
                     if action.lower() == 'd':
-                        index = int(input("Enter the index of the character you want to delete: "))
+                        index = ask_int("Enter the index of the character you want to delete: ", 0, len(characters)-1)
                         if 0 <= index < len(characters):
                             character_uid = list(characters.keys())[index]
                             character_name = characters[character_uid].displayed_name()

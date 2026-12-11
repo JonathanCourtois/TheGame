@@ -2,7 +2,7 @@
 import random
 from src.utils.random_generator import Rarity, random_rarity
 from src.Object.item import Item
-from src.utils.display import ctxt, Colors, dprint
+from src.utils.display import ctxt, Colors, dprint, ask_int
 
 class Equipment(Item):
     def __init__(self):
@@ -86,9 +86,7 @@ class Equipment(Item):
             if len(available_slots) > 1 and not random_choice:
                 for i, slot in enumerate(available_slots):
                     print(f"{i} - {slot}")
-                idx = int(input(f"\nEnter the index of the slot you want to use: "))
-                if idx < 0 or idx >= len(available_slots):
-                        print("Invalid index.")
+                idx = ask_int("\nEnter the index of the slot you want to use: ", 0, len(available_slots)-1)
 
             elif len(available_slots) > 1 and random_choice:
                 idx = random.randint(1,len(available_slots))-1
@@ -100,7 +98,7 @@ class Equipment(Item):
                 character.remove_from_inventory(self)
 
         else:
-            raise NotImplementedError
+            print("No slot available for this equipment.")
 
         return
 
@@ -158,10 +156,10 @@ class Equipment(Item):
             action = input("What would you like to do ? (e: equip, u: unequip, q: quit) ")
 
             if action.lower() == 'e':
-                eqpmt_idx = int(input("\nEnter the index of the equipment you want to use: "))
-                if eqpmt_idx < 0 or eqpmt_idx >= len(character.inventory):
-                    print("Invalid index.")
-                    pass
+                if len(character.inventory) < 1:
+                    print("Inventory is empty.")
+                    continue
+                eqpmt_idx = ask_int("\nEnter the index of the equipment you want to use: ", 0, len(character.inventory)-1)
                 equipment = character.inventory[eqpmt_idx]
                 if equipment.equipable :
                     if equipment.level <= character.level:
@@ -186,7 +184,7 @@ class Equipment(Item):
                 else:
                     for idx, slot in enumerate(used_slots):
                         print(f"{idx} - {slot} : {character.equipment[slot].displayed_name()}")
-                    index = int(input("\nEnter the index of the equipment you want to remove: "))
+                    index = ask_int("\nEnter the index of the equipment you want to remove: ", 0, len(used_slots)-1)
                     if index < 0 or index >= len(used_slots):
                         print("Invalid index.")
                         continue

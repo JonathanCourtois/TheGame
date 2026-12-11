@@ -318,6 +318,7 @@ class Entity:
         Upgrade the entity's stats.
         Allows the entity to upgrade n stats randomly.
         """
+        stat_names = {1: "constitution", 2: "strength", 3: "focus", 4: "speed", 5: "maxlife"}
         stats = {1: f"constitution\t{self.constitution:3d} -> {self.constitution+1:3d}\tChance to block an attack.", 
                  2: f"strength\t\t{self.strength:3d} -> {self.strength+1:3d}\tDeal damage when hit.", 
                  3: f"focus\t\t{self.focus:3d} -> {self.focus+1:3d}\tChance of critical damage if hit.", 
@@ -356,7 +357,7 @@ class Entity:
                 self.life       += 10
             credit -= 1
             if debug:
-                print(f"{self.displayed_name()} upgraded {stat} to {getattr(self, stat)}!")
+                print(f"{self.displayed_name()} upgraded {stat_names[action]} to {getattr(self, stat_names[action])}!")
         self.cr = self.calculate_cr()
         if debug:
             print(f"{self.displayed_name()} CR is now {self.cr}!")

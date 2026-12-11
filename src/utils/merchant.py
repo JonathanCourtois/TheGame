@@ -2,7 +2,7 @@ from src.Object.character import Character
 from src.Object.item import Item
 from src.Object.equipment import Equipment
 import src.utils.random_generator as randgen
-from src.utils.display import ctxt, Colors, dprint
+from src.utils.display import ctxt, Colors, dprint, ask_int
 import random
 
 class Merchant(Character):
@@ -60,23 +60,22 @@ class Merchant(Character):
         """
         Display the merchant's dialogue.
         """
-        self.display_store()
+        while True:
+            self.display_store()
 
-        print(f"\nYour gold: {ctxt(f'{self.customer.gold}', Colors.YELLOW)}")
-        print(f"Your inventory items : {len(self.customer.inventory)}/4\n")
+            print(f"\nYour gold: {ctxt(f'{self.customer.gold}', Colors.YELLOW)}")
+            print(f"Your inventory items : {len(self.customer.inventory)}/4\n")
 
-        action = input("What would you like to do? (b: buy, s: sell, e: exit) ")
-        if action.lower() == 'b':
-            self.buy_item()
-            self.dialogue()
-
-        if action.lower() == 's':
-            self.sell_item()
-            self.dialogue()
-            
-        elif action.lower() == 'e':
-            print("Goodbye!")
-        return
+            action = input("What would you like to do? (b: buy, s: sell, e: exit) ").lower()
+            if action == 'b':
+                self.buy_item()
+            elif action == 's':
+                self.sell_item()
+            elif action == 'e':
+                print("Goodbye!")
+                return
+            else:
+                print("Action not recognized. Please try again.")
         
     def buy_item(self):
         """
@@ -86,10 +85,7 @@ class Merchant(Character):
             print(f"The Merchant as {ctxt('nothing',Colors.RED)} to sell.")
             return
         
-        item_index = int(input("Enter the index of the item you want to buy: "))
-        if item_index < 0 or item_index >= len(self.store):
-            print("Invalid index.")
-            return
+        item_index = ask_int("Enter the index of the item you want to buy: ", 0, len(self.store)-1)
         item = self.store[item_index]
         if self.customer.gold > item.gold:
             if len(self.customer.inventory) >= 4:
@@ -118,33 +114,12 @@ class Merchant(Character):
         
         print("Inventory:\n")
         print(self.customer.display_inventory())
-        item_index = int(input("Enter the index of the item you want to sell: "))
-
-        if item_index < 0 or item_index >= len(self.customer.inventory):
-                print("Invalid index.")
-                return
+        item_index = ask_int("Enter the index of the item you want to sell: ", 0, len(self.customer.inventory)-1)
         item = self.customer.inventory[item_index]
         
         self.customer.remove_from_inventory(item)
         print(f"\n{item.displayed_name()} has been sell from your inventory for {ctxt(f'{item.gold}',Colors.YELLOW)} gold.")
         self.customer.gold += item.gold
         print(f"You have {ctxt(f'{self.customer.gold}',Colors.YELLOW)} gold left.")
-
-        return
-        ## need to add -> mony for the merchant
-        if self.customer.gold > item.gold:
-            if len(self.customer.inventory) >= 4:
-                print("You can't carry more than 4 items.")
-            else:
-                print(f"You bought {item.name} for {item.gold} gold.")
-                # Add the item to the character's inventory
-                self.customer.inventory.append(item)
-                # character.inventory.append(item)
-                # Remove the item from the store
-                self.store.pop(item_index)
-                self.customer.gold -= item.gold
-                print(f"You have {ctxt(f'{self.customer.gold}',Colors.YELLOW)} gold left.")
-        else:
-            print("You don't have enough gold.")
 
         return

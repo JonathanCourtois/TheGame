@@ -123,3 +123,23 @@ def fside(text, side:str='right', width:int=80):
         ftext = "{0:^{1}}".format(text, width+len(text)-len(visible))
 
     return ftext
+
+def ask_int(prompt, min_value=None, max_value=None):
+    """
+    Ask the user for an integer and re-ask until the input is a valid number
+    within the optional [min_value, max_value] bounds.
+    """
+    while True:
+        raw = input(prompt)
+        try:
+            value = int(raw)
+        except ValueError:
+            print("Invalid input. Please enter a number.")
+            continue
+        if min_value is not None and value < min_value:
+            print(f"Value must be at least {min_value}.")
+            continue
+        if max_value is not None and value > max_value:
+            print(f"Value must be at most {max_value}.")
+            continue
+        return value
