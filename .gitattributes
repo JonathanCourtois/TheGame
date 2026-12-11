@@ -1,0 +1,2 @@
+# Normalize line endings: LF in the repo, git converts per-OS on checkout
+* text=auto eol=lf
