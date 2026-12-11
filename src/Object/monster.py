@@ -111,13 +111,13 @@ class Monster(Entity):
 
         return self
 
-    def generate_ranged(self, Character, range:int=1):
-        charac_cr = Character.calculate_cr()
+    def generate_ranged(self, character, cr_range:int=1):
+        charac_cr = character.calculate_cr()
         self.generate(name=f"{self.name}")
-        while self.cr > charac_cr + range or self.cr < charac_cr - 3:
+        while self.cr > charac_cr + cr_range or self.cr < charac_cr - 3:
 
             self.generate(name=f"{self.name}")
-            dprint(f"Generated monster {self.name} with CR {self.cr} and Character CR {charac_cr} with range {range}")
+            dprint(f"Generated monster {self.name} with CR {self.cr} and Character CR {charac_cr} with cr_range {cr_range}")
 
         return self
 
