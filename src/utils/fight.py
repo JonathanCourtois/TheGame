@@ -3,6 +3,7 @@ import random
 from src.Object.character import Character
 from src.Object.monster import Monster
 from src.utils.display import ctxt, Colors, timed_input, console
+from rich.columns import Columns
 from src.utils.random_generator import roll_d
 
 def fight(fighters_list:list):
@@ -10,7 +11,7 @@ def fight(fighters_list:list):
     Simulates a fight between a character and a monster.
     The character and monster take turns attacking each other until one of them runs out of life.
     """
-    console.print("\n\n### FIGHT ###\n")
+    console.rule("[bold red]FIGHT[/]")
     # Check if fighters_list is empty
     if not fighters_list:
         console.print(f"{ctxt('ERROR', Colors.RED)}: No fighters to fight.")
@@ -23,8 +24,11 @@ def fight(fighters_list:list):
     # Initialize fighters list with each item of list being a list with :
     # [0:fighter, 1:speed_counter, 2:flee, 3:open_inventory]
     for entity in fighters_list:
-        console.print(entity.display_sheet())
         fighters.append([entity, 0, False, False])
+    # both fighters side by side, compact sheets
+    console.print(Columns(
+        [f[0].display_sheet(equipment=False, inventory=False, xp=False) for f in fighters],
+        equal=True, expand=True))
     # Fight loop
     max_speed = max(entity.speed for entity, _, _, _ in fighters)
 

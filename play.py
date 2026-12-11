@@ -16,7 +16,7 @@ difficulty = 0
 def main(debug=False):
 
     # Initialize the game
-    console.print(f"\n### Welcome to The Game! | {version} | ###\n\n")
+    console.rule(f"[header]Welcome to The Game | {version}[/]")
     dsp.dprint(" DEV MSG TO DEV : ADD Utils/message.py where there will be all the messages to display.\n")
 
     character = Character().manage_save()
@@ -24,7 +24,7 @@ def main(debug=False):
         character = Character().generate()
 
         console.clear()
-        console.print(f"\nNew character created:\n")
+        console.print("[info]\nNew character created:[/]")
 
     # Display character stats
     console.print(character.display_sheet())
@@ -33,11 +33,11 @@ def main(debug=False):
     while True:
         action = console.input("\nWhat would you like to do? (s: stats, i: inventory, e: explore, r: rest, rename: rename character, exit: exit)\n").lower()
         console.clear()
-        console.print(f"### THE GAME | {version} | ###\n")
+        console.rule(f"[header]THE GAME | {version}[/]")
 
         if action == 'exit':
             character.save()
-            console.print("\n### Exiting the game. Goodbye! ###")
+            console.print("[header]### Exiting the game. Goodbye! ###[/]")
             break
 
         elif action == 'rename':
